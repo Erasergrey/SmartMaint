@@ -4,9 +4,8 @@ Evaluación EVA2 (Evaluación 13), Aplicaciones Móviles para IoT (TI3V42), INAC
 
 ## 1. Integrantes y problema
 
-**Integrantes**
+**Integrante** (trabajo individual)
 - Mario Fuenzalida Riffo
-- _[Nombre integrante 2]_
 
 **Problema.** En mantenimiento preventivo conviene vigilar la temperatura cerca de un equipo
 (tablero, motor, rack) para detectar sobrecalentamiento antes de una falla. En la EVA1
@@ -158,7 +157,7 @@ emparejamiento Bluetooth es del tipo "Just Works", sin clave.
 
 - `minSdk = 26` (Android 8.0) y `targetSdk = 37`.
 - Permisos de Bluetooth separados por versión: `BLUETOOTH` hasta Android 11 y `BLUETOOTH_CONNECT` en tiempo de ejecución desde Android 12.
-- Probado en: _[modelo y versión de Android del dispositivo 1]_, _[dispositivo 2]_.
+- Probado en dos dispositivos: **Samsung Galaxy A16** (Android _[versión]_) y **Huawei P20 Pro** (Android _[versión]_). Ver la versión en Ajustes > Acerca del teléfono.
 
 ## 9. Consumo de energía
 
@@ -208,4 +207,4 @@ gradlew testDebugUnitTest
 | Umbral fuera de rango (ej. 50) | La app lo rechaza antes de enviar | _[completar]_ | |
 | Apagar el ESP32 con la app abierta | "Reintentando" y reconexión sola | _[completar]_ | |
 | Comando enviado sin conexión | Se guarda y se envía al reconectar | _[completar]_ | |
-| App instalada en un segundo celular | Funciona igual | _[completar]_ | |
+| App instalada en dos celulares (Samsung Galaxy A16 y Huawei P20 Pro) | Funciona igual en ambos | OK | - |
