@@ -1,0 +1,202 @@
+# SmartMaint Mini: app Android + ESP32
+
+Evaluación EVA2 (Evaluación 13), Aplicaciones Móviles para IoT (TI3V42), INACAP.
+
+## 1. Integrantes y problema
+
+**Integrantes**
+- Mario Fuenzalida Riffo
+- _[Nombre integrante 2]_
+
+**Problema.** En mantenimiento preventivo conviene vigilar la temperatura cerca de un equipo
+(tablero, motor, rack) para detectar sobrecalentamiento antes de una falla. En la EVA1
+construimos un prototipo con ESP32 y sensor DHT11 que enciende LEDs y un buzzer según la
+temperatura. Ahora una **app Android** reemplaza al segundo microcontrolador: muestra las
+lecturas, las guarda, permite consultarlas y controla el dispositivo a distancia de forma segura.
+
+**Dispositivos**
+
+| Dispositivo | Función |
+|---|---|
+| ESP32 DevKit V1 (30 pines) | Lee el sensor, decide el nivel de alerta, controla las salidas y se comunica por Bluetooth |
+| DHT11 (GPIO15) | Temperatura y humedad |
+| LED verde (GPIO18) y LED rojo (GPIO19), con 220 ohm | Indicación local del nivel |
+| Buzzer activo (GPIO23) | Actuador: alarma en nivel CRITICO o manual desde la app |
+| Celular Android 8.0 o superior | App SmartMaint |
+
+**Niveles (modo automático)**
+
+| Nivel | Desde | LED verde | LED rojo | Buzzer |
+|---|---|---|---|---|
+| NORMAL | menos de 26 C | ON | OFF | OFF |
+| PRECAUCION | 26 C | ON | ON | OFF |
+| ADVERTENCIA | 27 C | OFF | ON | OFF |
+| CRITICO | 28.5 C | OFF | ON | ON |
+| ERROR_SENSOR | lectura inválida | OFF | ON | OFF |
+
+Histéresis de 1 C al bajar de nivel. El comando `UMBRAL` mueve los tres umbrales juntos
+(PRECAUCION = valor, ADVERTENCIA = valor + 1, CRITICO = valor + 2.5).
+
+## 2. Estructura del repositorio
+
+La raíz del repositorio es el proyecto de Android Studio (se abre directo con File > Open).
+
+```
+SmartMaint_BT/SmartMaint_BT.ino   sketch del ESP32
+app/src/main/java/cl/inacap/smartmaint/
+  MainActivity.kt   pantallas: login, panel (medidor y gráfico), historial
+  BtCliente.kt      conexión Bluetooth y reconexión automática
+  Protocolo.kt      formato de mensajes y checksum
+  Db.kt             SQLite: usuarios, lecturas, comandos pendientes
+app/src/test/.../ExampleUnitTest.kt   pruebas del protocolo
+```
+
+## 3. Herramientas y bibliotecas
+
+| Herramienta / biblioteca | Dónde | Por qué |
+|---|---|---|
+| Android Studio + Kotlin | App | Exigido por la evaluación; Kotlin es el lenguaje oficial de Android |
+| Jetpack Compose (Material 3) | App | Viene en la plantilla de Android Studio; las pantallas quedan en código, sin XML |
+| SQLite (`SQLiteOpenHelper` de Android) | App | Base local incluida en Android, sin dependencias extra; funciona sin internet |
+| `javax.crypto` (PBKDF2) y `SecureRandom` | App | Incluidos en Android; permiten guardar la clave como hash con salt |
+| API Bluetooth de Android (RFCOMM / SPP) | App | Incluida en Android; comunicación serial con el ESP32 |
+| Arduino IDE + core `esp32` 4.0.0 de Espressif | ESP32 | Entorno usado en la EVA1 |
+| `BluetoothSerial` (incluida en el core esp32) | ESP32 | Puerto serie sobre Bluetooth clásico |
+| `DHT sensor library for ESPx` 1.19 (`DHTesp.h`) | ESP32 | Lectura del DHT11 con detección de errores (`getStatusString()`) |
+| JUnit 4 | App | Pruebas del checksum y del formato de mensajes |
+
+La app no agrega dependencias externas: todo lo anterior viene con Android o con la plantilla.
+
+## 4. Conexión inalámbrica: Bluetooth clásico (SPP)
+
+Elegimos **Bluetooth clásico con el perfil SPP** (puerto serie) en vez de WiFi o MQTT:
+
+- **Distancia:** el uso es local, junto al equipo (unos 10 m), dentro del alcance de Bluetooth.
+- **Estabilidad:** conexión directa celular-ESP32, sin router, sin internet y sin broker. Menos puntos de falla en la sala.
+- **Consumo:** no necesita mantener asociación WiFi ni conexión a un servidor.
+- **Comunicación serial en ambos sentidos:** SPP es un puerto serie, como pide la rúbrica.
+- **Seguridad:** el celular debe estar emparejado con el ESP32 antes de conectarse.
+
+Limitación: el ESP32 acepta un solo celular conectado a la vez. La app funciona en cualquier
+Android 8.0 o superior que esté emparejado con el ESP32.
+
+## 5. Formato de los mensajes
+
+Texto ASCII, un mensaje por línea (termina en `\n`):
+
+```
+<cuerpo>*HH
+```
+
+`HH` es el **checksum**: XOR de todos los caracteres del cuerpo, en hexadecimal de 2 dígitos.
+Si no coincide, el mensaje se descarta (`ERR;CHECKSUM` en el ESP32, "checksum inválido" en la app).
+
+| Dirección | Mensaje | Significado |
+|---|---|---|
+| ESP32 a app | `L;<seq>;<temp>;<hum>;<estado>;<modo>*HH` | Lectura |
+| app a ESP32 | `C;<pin>;UMBRAL;<grados>*HH` | Nuevo umbral de PRECAUCION (15 a 45 C) |
+| app a ESP32 | `C;<pin>;BUZZER;ON\|OFF\|AUTO*HH` | Control manual del actuador |
+| ESP32 a app | `OK;<cmd>;<valor>*HH` | Comando aceptado |
+| ESP32 a app | `ERR;<motivo>*HH` | Rechazado: `FORMATO`, `CHECKSUM`, `PIN`, `VALOR` o `COMANDO` |
+
+**Ejemplo de lectura**
+```
+L;12;24.1;53.5;NORMAL;AUTO*6C
+```
+Lectura número 12: 24.1 C, 53.5 % de humedad, estado NORMAL, buzzer en modo automático.
+
+**Ejemplo de comando y respuesta**
+```
+app   -> ESP32:  C;1234;UMBRAL;26.0*63
+ESP32 -> app:    OK;UMBRAL;26.0*1B
+```
+
+Si el sensor falla: `L;<seq>;nan;nan;ERROR_SENSOR;AUTO*HH`.
+
+## 6. Medidas de seguridad (ISO 27400)
+
+| Medida | Dónde está en el código |
+|---|---|
+| **Credenciales cifradas:** la clave se guarda como hash PBKDF2-HMAC-SHA256 (60.000 iteraciones) con salt aleatorio de 16 bytes, nunca en texto plano | `Db.kt`: `registrar()`, `hash()` |
+| **Comparación segura** del hash (tiempo constante) | `Db.kt`: `validar()` usa `MessageDigest.isEqual` |
+| **Registro cerrado:** solo se puede crear el primer usuario; después nadie sin cuenta puede crear otra | `Db.kt`: `registrar()` (`if (hayUsuarios()) return false`) |
+| **Control de acceso:** sin login no se muestra el panel ni se abre la conexión Bluetooth | `MainActivity.kt`: `when (pantalla)` en `onCreate()`, `conectarBluetooth()` solo se llama desde `Panel()` |
+| **Cierre de sesión** que corta la conexión | `MainActivity.kt`: `cerrarSesion()` |
+| **Código de acceso en cada comando:** el ESP32 rechaza comandos sin el PIN correcto | `SmartMaint_BT.ino`: `procesarComando()` (`ERR;PIN`); `Protocolo.kt`: `comando()` |
+| **Validación de cada comando** antes de obedecerlo: formato, checksum, PIN, nombre y rango del valor; confirmación con `OK` | `SmartMaint_BT.ino`: `procesarComando()` |
+| **Integridad de datos:** checksum en todos los mensajes, en ambos sentidos | `Protocolo.kt`: `verificar()`, `firmar()`; `SmartMaint_BT.ino`: `checksum()`, `conChecksum()` |
+| **Entrada acotada:** líneas de más de 64 caracteres se descartan | `SmartMaint_BT.ino`: `leerBluetooth()` |
+| **Conexión solo con equipo emparejado** | `BtCliente.kt`: `bucle()` busca en `bondedDevices` |
+| **Permisos mínimos:** solo `BLUETOOTH_CONNECT` (Android 12+) o `BLUETOOTH` (Android 11 o menos); sin ubicación ni escaneo | `AndroidManifest.xml` |
+| **Protección de datos personales:** las credenciales nunca viajan por Bluetooth; respaldo en la nube desactivado | `AndroidManifest.xml`: `android:allowBackup="false"` |
+
+**Pendiente conocido:** el PIN de comandos (`1234`) está escrito en `SmartMaint_BT.ino`
+(`PIN_COMANDOS`) y en `Protocolo.kt` (`PIN`). Cambiarlo en ambos antes de la demo. El
+emparejamiento Bluetooth es del tipo "Just Works", sin clave.
+
+## 7. Comunicación, contingencia y sincronización
+
+| Requisito | Cómo se cumple | Dónde |
+|---|---|---|
+| Comunicación en ambos sentidos | Lecturas ESP32 a app; comandos app a ESP32 con respuesta `OK`/`ERR` | `leerSensor()`, `procesarComando()`; `MainActivity.alRecibir()` |
+| Reconexión automática | Si se corta el enlace, la app reintenta cada 3 s sin intervención | `BtCliente.kt`: `bucle()` |
+| Almacenamiento temporal en el ESP32 | Sin app conectada, guarda hasta 40 lecturas y las envía al reconectar | `SmartMaint_BT.ino`: `guardarPendiente()`, `enviarPendientes()` |
+| Almacenamiento temporal en la app | Comandos enviados sin conexión quedan en la tabla `pendientes` y se envían al reconectar | `MainActivity.kt`: `enviarComando()`, `enviarPendientes()` |
+| Plan de contingencia | Si se pierde la app, el ESP32 sigue en modo automático y el buzzer manual vuelve a `AUTO` | `SmartMaint_BT.ino`: `revisarConexion()` |
+| Falla del sensor | Estado `ERROR_SENSOR`, LED rojo y diagnóstico en el monitor serie | `SmartMaint_BT.ino`: `leerSensor()` |
+
+## 8. Compatibilidad
+
+- `minSdk = 26` (Android 8.0) y `targetSdk = 37`.
+- Permisos de Bluetooth separados por versión: `BLUETOOTH` hasta Android 11 y `BLUETOOTH_CONNECT` en tiempo de ejecución desde Android 12.
+- Probado en: _[modelo y versión de Android del dispositivo 1]_, _[dispositivo 2]_.
+
+## 9. Consumo de energía
+
+- **ESP32:** el radio Bluetooth es lo que más consume. Para bajar el consumo, el sketch lee el sensor cada 2,5 s (no en un ciclo continuo) y no usa WiFi.
+- **DHT11:** consumo muy bajo; solo mide cuando el ESP32 se lo pide.
+- **LEDs:** unos 6 mA cada uno ((3.3 V - 2 V) / 220 ohm).
+- **Celular:** Bluetooth clásico consume menos que mantener WiFi y una conexión a internet. La app no escanea dispositivos (usa el ya emparejado) y no usa GPS.
+
+Medición con medidor USB (completar):
+
+| Estado | Corriente medida |
+|---|---|
+| ESP32 sin app conectada | ___ mA |
+| ESP32 con app conectada | ___ mA |
+| ESP32 en CRITICO (LED + buzzer) | ___ mA |
+
+## 10. Cómo ejecutar
+
+**ESP32**
+1. Arduino IDE con el core `esp32` de Espressif y la biblioteca `DHT sensor library for ESPx`.
+2. Abrir `SmartMaint_BT/SmartMaint_BT.ino`, placa **ESP32 Dev Module**, y subir.
+3. Monitor serie a 115200 baudios.
+
+**App**
+1. En el celular, emparejar `SmartMaint-ESP32` en Ajustes > Bluetooth.
+2. Abrir la carpeta del repositorio en Android Studio, conectar el celular con depuración USB y presionar **Run**.
+3. Primer uso: crear el usuario administrador (clave de 6 caracteres o más) y aceptar el permiso de Bluetooth.
+
+**Pruebas del protocolo**
+```
+gradlew testDebugUnitTest
+```
+
+## 11. Pruebas realizadas y errores corregidos
+
+| Prueba | Resultado esperado | Resultado | Corrección |
+|---|---|---|---|
+| Pruebas unitarias del protocolo (`ProtocoloTest`): firma, lectura válida, línea dañada, lectura `nan` | 4 pruebas OK | OK | - |
+| Login con clave de menos de 6 caracteres | Rechazo con mensaje | _[completar]_ | |
+| Login con clave incorrecta | "Usuario o clave incorrectos" | _[completar]_ | |
+| Crear un segundo usuario | No permitido | _[completar]_ | |
+| Lecturas ESP32 a app (`L;...*HH`) | Llegan cada 2,5 s con checksum válido | OK | - |
+| Comando escrito a mano desde una terminal Bluetooth | `OK` | `ERR;CHECKSUM` | El teclado alteraba el texto; los comandos se envían desde la app, nunca escritos a mano |
+| Comando con espacio al final | `OK` | `ERR;FORMATO` | El ESP32 ahora aplica `trim()` a cada línea (`leerBluetooth()`) |
+| Comando `BUZZER;ON` y `BUZZER;AUTO` | Buzzer suena / vuelve a automático, respuesta `OK` | OK | - |
+| Comando con PIN incorrecto | `ERR;PIN`, no se ejecuta | _[completar]_ | |
+| Umbral fuera de rango (ej. 50) | La app lo rechaza antes de enviar | _[completar]_ | |
+| Apagar el ESP32 con la app abierta | "Reintentando" y reconexión sola | _[completar]_ | |
+| Comando enviado sin conexión | Se guarda y se envía al reconectar | _[completar]_ | |
+| App instalada en un segundo celular | Funciona igual | _[completar]_ | |
