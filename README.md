@@ -37,6 +37,10 @@ lecturas, las guarda, permite consultarlas y controla el dispositivo a distancia
 Histéresis de 1 C al bajar de nivel. El comando `UMBRAL` mueve los tres umbrales juntos
 (PRECAUCION = valor, ADVERTENCIA = valor + 1, CRITICO = valor + 2.5).
 
+**Mockup de la UI** (pantallas, navegación e interacción con el ESP32; versión HTML en [`docs/mockup.html`](docs/mockup.html)):
+
+![Mockup de la UI](docs/mockup.png)
+
 ## 2. Estructura del repositorio
 
 La raíz del repositorio es el proyecto de Android Studio (se abre directo con File > Open).

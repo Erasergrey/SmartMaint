@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>SmartMaint - Mockup de la UI</title>
+<style>
+  :root {
+    --fondo: #0F1419; --sup: #1A2129; --sup2: #232C36; --acento: #2EC4B6;
+    --texto: #E6EDF3; --suave: #8B98A5; --peligro: #FF6B6B;
+    --normal: #3DDC84; --prec: #FFC145; --adv: #FF8C42; --crit: #FF4D4D;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Segoe UI", Roboto, sans-serif; background: #F3F1EC; color: #1F2A30; padding: 32px; width: 1400px; }
+  h1 { font-size: 26px; }
+  .sub { color: #5B6670; margin: 4px 0 24px; }
+  .fila { display: flex; align-items: flex-start; gap: 18px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .titulo { font-weight: 600; font-size: 15px; }
+  .flecha { align-self: center; text-align: center; color: #5B6670; font-size: 13px; width: 120px; }
+  .flecha b { display: block; font-size: 30px; color: #2A8C83; }
+
+  /* Telefono */
+  .tel { width: 300px; height: 620px; background: #000; border-radius: 40px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .pant { background: var(--fondo); color: var(--texto); height: 100%; border-radius: 31px; padding: 30px 16px 16px; overflow: hidden; position: relative; font-size: 13px; }
+  .pant::before { content: ""; position: absolute; top: 9px; left: 50%; width: 70px; height: 6px; margin-left: -35px; background: #222; border-radius: 4px; }
+  .card { background: var(--sup); border-radius: 16px; padding: 14px; margin-top: 10px; }
+  .campo { border: 1px solid var(--sup2); border-radius: 10px; padding: 11px 12px; color: var(--suave); margin-top: 10px; }
+  .btn { background: var(--acento); color: #00201C; border-radius: 10px; padding: 11px; text-align: center; font-weight: 600; margin-top: 12px; }
+  .btn.gris { background: var(--sup2); color: var(--texto); }
+  .btn.borde { background: none; border: 1px solid var(--sup2); color: var(--acento); }
+  .pild { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 600; }
+  .pild i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .suave { color: var(--suave); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .grow { flex: 1; }
+
+  /* Anotaciones */
+  .nota { position: relative; }
+  .n { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #E2552D; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #F3F1EC; z-index: 2; }
+  .leyenda { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin-top: 28px; font-size: 13.5px; }
+  .leyenda div { display: flex; gap: 8px; }
+  .leyenda .n { position: static; flex: none; box-shadow: none; }
+  .bloque { background: #fff; border-radius: 14px; padding: 18px 20px; margin-top: 24px; }
+  .bloque h2 { font-size: 17px; margin-bottom: 10px; }
+  .flujo { display: flex; align-items: center; gap: 10px; font-size: 13.5px; flex-wrap: wrap; }
+  .caja { border: 2px solid #2A8C83; border-radius: 10px; padding: 8px 12px; background: #E8F4F2; font-weight: 600; }
+  .caja.esp { border-color: #555; background: #EEE; }
+  .lineas td { padding: 4px 10px 4px 0; vertical-align: top; }
+  code { background: #EEF0F2; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<h1>SmartMaint Mini: mockup de la UI</h1>
+<p class="sub">App Android (Kotlin + Jetpack Compose) para monitorear y controlar el ESP32 por Bluetooth. Tema oscuro; el color de la temperatura indica el nivel de alerta.</p>
+
+<div class="fila">
+  <!-- LOGIN -->
+  <div class="col">
+    <div class="titulo">1. Login</div>
+    <div class="tel nota">
+      <span class="n" style="top:250px;left:-12px">1</span>
+      <span class="n" style="top:395px;left:-12px">2</span>
+      <div class="pant" style="display:flex;flex-direction:column;justify-content:center">
+        <div style="text-align:center">
+          <svg width="64" height="64" viewBox="0 0 108 108"><circle cx="54" cy="54" r="50" fill="#1E2A35"/><path d="M38.44,69.56 A22,22 0 1,1 73.05,43" fill="none" stroke="#2EC4B6" stroke-width="5" stroke-linecap="round"/><path d="M75.25,48.31 A22,22 0 0,1 69.56,69.56" fill="none" stroke="#FF4D4D" stroke-width="5" stroke-linecap="round"/><path d="M51,40 A3,3 0 0,1 57,40 L57,58.5 A7,7 0 1,1 51,58.5 Z" fill="#E6EDF3"/><path d="M52.6,47 L55.4,47 L55.4,60 A4.5,4.5 0 1,1 52.6,60 Z" fill="#2EC4B6"/></svg>
+          <div style="font-size:22px;font-weight:700;margin-top:8px">SmartMaint</div>
+          <div class="suave">Monitoreo de temperatura</div>
+        </div>
+        <div class="card" style="margin-top:22px">
+          <div style="font-weight:600">Inicia sesion</div>
+          <div class="campo">Usuario</div>
+          <div class="campo">Clave &nbsp;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div>
+          <div class="btn">Entrar</div>
+          <div style="color:var(--peligro);margin-top:8px;font-size:12px">Usuario o clave incorrectos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flecha"><b>&rarr;</b>login correcto<br><br><b>&larr;</b>"Salir"</div>
+
+  <!-- PANEL -->
+  <div class="col">
+    <div class="titulo">2. Panel (monitoreo y control)</div>
+    <div class="tel nota">
+      <span class="n" style="top:62px;left:-12px">3</span>
+      <span class="n" style="top:170px;left:-12px">4</span>
+      <span class="n" style="top:350px;left:-12px">5</span>
+      <span class="n" style="top:440px;left:-12px">6</span>
+      <span class="n" style="top:530px;left:-12px">7</span>
+      <div class="pant">
+        <div class="row"><b class="grow" style="font-size:16px">SmartMaint</b><span class="suave">Salir</span></div>
+        <div style="margin-top:8px"><span class="pild" style="background:#2EC4B626;color:var(--acento)"><i style="background:var(--acento)"></i>Conectado a SmartMaint-ESP32</span></div>
+        <div class="card" style="background:#FFC1451F;text-align:center;padding:10px">
+          <svg width="150" height="122" viewBox="0 0 150 130">
+            <path d="M28,112 A60,60 0 1,1 122,112" fill="none" stroke="#232C36" stroke-width="12" stroke-linecap="round"/>
+            <path d="M28,112 A60,60 0 0,1 75,15" fill="none" stroke="#FFC145" stroke-width="12" stroke-linecap="round"/>
+            <text x="75" y="82" text-anchor="middle" font-size="36" font-weight="300" fill="#FFC145">26.4</text>
+            <text x="75" y="102" text-anchor="middle" font-size="11" fill="#8B98A5">°C</text>
+          </svg>
+          <div><span class="pild" style="background:#FFC14526;color:var(--prec)"><i style="background:var(--prec)"></i>PRECAUCION</span></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <div class="card grow" style="margin:0;padding:9px 12px"><div class="suave" style="font-size:11px">Humedad</div><b style="font-size:17px">53 %</b></div>
+          <div class="card grow" style="margin:0;padding:9px 12px"><div class="suave" style="font-size:11px">Buzzer</div><b style="font-size:17px">AUTO</b></div>
+        </div>
+        <div class="card" style="padding:10px 12px">
+          <div class="row"><b class="grow">Ultimas lecturas</b><span class="suave" style="font-size:10.5px">min 24.1 max 26.4</span></div>
+          <svg width="100%" height="34" viewBox="0 0 240 34" preserveAspectRatio="none" style="margin-top:4px">
+            <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC145" stop-opacity=".35"/><stop offset="1" stop-color="#FFC145" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0,28 L30,27 L60,25 L90,26 L120,20 L150,16 L180,14 L210,9 L240,5 L240,34 L0,34 Z" fill="url(#gr)"/>
+            <path d="M0,28 L30,27 L60,25 L90,26 L120,20 L150,16 L180,14 L210,9 L240,5" fill="none" stroke="#FFC145" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="card" style="padding:10px 12px">
+          <b>Umbral de precaucion</b>
+          <div class="row" style="margin-top:6px"><div class="campo grow" style="margin:0;padding:8px">26.0 °C</div><div class="btn" style="margin:0;padding:8px 12px">Enviar</div></div>
+        </div>
+        <div class="card" style="padding:10px 12px">
+          <b>Control del buzzer</b>
+          <div class="row" style="margin-top:6px"><div class="btn borde grow" style="margin:0;padding:7px">ON</div><div class="btn borde grow" style="margin:0;padding:7px">OFF</div><div class="btn grow" style="margin:0;padding:7px">AUTO</div></div>
+        </div>
+        <div style="margin-top:8px"><span class="pild" style="background:#2EC4B626;color:var(--acento)"><i style="background:var(--acento)"></i>OK;BUZZER;AUTO</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flecha"><b>&rarr;</b>"Ver historial"<br><br><b>&larr;</b>"Volver"</div>
+
+  <!-- HISTORIAL -->
+  <div class="col">
+    <div class="titulo">3. Historial (datos guardados)</div>
+    <div class="tel nota">
+      <span class="n" style="top:62px;left:-12px">8</span>
+      <span class="n" style="top:120px;left:-12px">9</span>
+      <div class="pant">
+        <div class="row"><span style="color:var(--acento)">&lt; Volver</span><b class="grow" style="font-size:16px;margin-left:10px">Historial</b><span class="suave">200</span></div>
+        <div id="lista"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="leyenda">
+  <div><span class="n">1</span><span>Usuario y clave. La clave se guarda como hash PBKDF2 con salt en SQLite; el primer uso crea el usuario administrador.</span></div>
+  <div><span class="n">6</span><span>Cambia el umbral de alerta (15 a 45 °C). La app lo valida y envía <code>C;PIN;UMBRAL;26.0*HH</code>.</span></div>
+  <div><span class="n">2</span><span>Mensajes de error de login. Sin login no se abre el panel ni la conexión Bluetooth.</span></div>
+  <div><span class="n">7</span><span>Control manual del actuador: <code>C;PIN;BUZZER;ON|OFF|AUTO*HH</code>. El modo activo queda resaltado; el ESP32 confirma con <code>OK</code> o <code>ERR</code>.</span></div>
+  <div><span class="n">3</span><span>Estado de la conexión Bluetooth. Si se corta, muestra "Reintentando" y se reconecta sola cada 3 s.</span></div>
+  <div><span class="n">8</span><span>Lista de lecturas guardadas en SQLite (últimas 200), la más reciente arriba.</span></div>
+  <div><span class="n">4</span><span>Lectura en vivo: medidor circular animado; el color y la etiqueta muestran el nivel (verde, amarillo, naranja, rojo).</span></div>
+  <div><span class="n">9</span><span>Cada fila: nivel con su color, fecha y hora, temperatura y humedad.</span></div>
+  <div><span class="n">5</span><span>Humedad, modo del buzzer y gráfico de las últimas 40 temperaturas.</span></div>
+</div>
+
+<div class="bloque">
+  <h2>Navegación e interacción con el dispositivo</h2>
+  <div class="flujo">
+    <span class="caja">Login</span> &rarr; <span class="caja">Panel</span> &harr; <span class="caja">Historial</span>
+    <span style="margin:0 18px;color:#999">|</span>
+    <span class="caja">App (Panel)</span>
+    <span>&larr; lecturas <code>L;seq;temp;hum;estado;modo*HH</code> cada 2,5 s &mdash; Bluetooth SPP &mdash; comandos <code>C;...*HH</code> &rarr;</span>
+    <span class="caja esp">ESP32 + DHT11 + LEDs + buzzer</span>
+  </div>
+  <table class="lineas" style="margin-top:12px;font-size:13.5px">
+    <tr><td><b>Sin conexión</b></td><td>Los comandos quedan en la tabla <code>pendientes</code> y se envían al reconectar. El ESP32 guarda hasta 40 lecturas y las manda al volver la app.</td></tr>
+    <tr><td><b>Datos dañados</b></td><td>Toda línea con checksum inválido se descarta y se avisa en la etiqueta de respuesta.</td></tr>
+    <tr><td><b>Salir</b></td><td>Cierra la sesión y corta la conexión Bluetooth.</td></tr>
+  </table>
+</div>
+
+<script>
+  // Filas de ejemplo del historial
+  const c = { NORMAL: "#3DDC84", PRECAUCION: "#FFC145", ADVERTENCIA: "#FF8C42", CRITICO: "#FF4D4D" };
+  const filas = [["PRECAUCION","14/12 23:41:10","26.4","53.0"],["PRECAUCION","14/12 23:41:07","26.1","53.2"],["NORMAL","14/12 23:41:05","25.6","53.5"],["NORMAL","14/12 23:41:02","25.0","53.9"],["CRITICO","14/12 23:30:44","28.7","48.1"],["ADVERTENCIA","14/12 23:30:41","27.3","48.6"],["NORMAL","14/12 23:12:20","24.2","47.7"],["NORMAL","14/12 23:12:17","24.1","47.9"]];
+  document.getElementById("lista").innerHTML = filas.map(([e,h,t,hu]) =>
+    `<div class="card row" style="padding:11px 12px;margin-top:8px">
+       <i style="width:9px;height:9px;border-radius:50%;background:${c[e]}"></i>
+       <div class="grow"><b style="color:${c[e]};font-size:12.5px">${e}</b><div class="suave" style="font-size:11px">${h}</div></div>
+       <div style="text-align:right"><b>${t}°C</b><div class="suave" style="font-size:11px">${hu} %</div></div>
+     </div>`).join("");
+</script>
+</body>
+</html>
