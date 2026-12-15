@@ -157,7 +157,7 @@ emparejamiento Bluetooth es del tipo "Just Works", sin clave.
 
 - `minSdk = 26` (Android 8.0) y `targetSdk = 37`.
 - Permisos de Bluetooth separados por versión: `BLUETOOTH` hasta Android 11 y `BLUETOOTH_CONNECT` en tiempo de ejecución desde Android 12.
-- Probado en dos dispositivos: **Samsung Galaxy A16** (Android _[versión]_) y **Huawei P20 Pro** (Android _[versión]_). Ver la versión en Ajustes > Acerca del teléfono.
+- Probado en dos dispositivos: **Samsung Galaxy A16** (Android 16, One UI 8.5) y **Huawei P20 Pro** (CLT-L09, Android 10 / API 29, EMUI 12). El Huawei usa el permiso `BLUETOOTH` (Android 11 o menos) y el Samsung `BLUETOOTH_CONNECT` (Android 12 o más): la app cubre los dos sistemas de permisos.
 
 ## 9. Consumo de energía
 
