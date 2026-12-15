@@ -161,18 +161,46 @@ emparejamiento Bluetooth es del tipo "Just Works", sin clave.
 
 ## 9. Consumo de energía
 
-- **ESP32:** el radio Bluetooth es lo que más consume. Para bajar el consumo, el sketch lee el sensor cada 2,5 s (no en un ciclo continuo) y no usa WiFi.
-- **DHT11:** consumo muy bajo; solo mide cuando el ESP32 se lo pide.
-- **LEDs:** unos 6 mA cada uno ((3.3 V - 2 V) / 220 ohm).
-- **Celular:** Bluetooth clásico consume menos que mantener WiFi y una conexión a internet. La app no escanea dispositivos (usa el ya emparejado) y no usa GPS.
+Estimación con valores de hojas técnicas (no medido con instrumento).
 
-Medición con medidor USB (completar):
+**Consumo por componente**
 
-| Estado | Corriente medida |
-|---|---|
-| ESP32 sin app conectada | ___ mA |
-| ESP32 con app conectada | ___ mA |
-| ESP32 en CRITICO (LED + buzzer) | ___ mA |
+| Componente | Condición | Corriente | Fuente |
+|---|---|---|---|
+| ESP32 | Bluetooth transmitiendo (0 dBm) | ~130 mA | Hoja técnica ESP32 (Espressif), tabla de consumo por modos |
+| ESP32 | Bluetooth recibiendo | ~95 a 100 mA | Hoja técnica ESP32 |
+| ESP32 | CPU activa, radio apagada (modem-sleep, 240 MHz) | 30 a 68 mA | Hoja técnica ESP32 |
+| DHT11 | Midiendo / en reposo | 0,5 a 2,5 mA / 100 a 150 µA | Hoja técnica DHT11 (las revisiones de Aosong varían: 0,3 mA / 60 µA) |
+| LED verde o rojo | Encendido, 220 ohm | ~6 mA | Cálculo: (3,3 V - 2 V) / 220 ohm |
+| Buzzer activo 12 mm | Sonando | 25 a 30 mA (a 5 V; menos a 3,3 V) | Hojas de distribuidores del TMB12A05 |
+
+**Consumo total por estado** (alimentado por USB a 5 V)
+
+| Estado | Corriente estimada | Potencia (x 5 V) |
+|---|---|---|
+| NORMAL, app conectada (ESP32 + DHT11 + LED verde) | ~100 a 140 mA | ~0,5 a 0,7 W |
+| PRECAUCION (+ LED rojo) | ~106 a 146 mA | ~0,5 a 0,7 W |
+| CRITICO (LED rojo + buzzer) | ~130 a 170 mA | ~0,65 a 0,85 W |
+
+No incluye el regulador de 3,3 V ni el conversor USB-serial de la placa, que suman algunos mA.
+Funcionando 24 horas en NORMAL: unos 0,6 W x 24 h = **~14 Wh por día**.
+
+**Conclusiones**
+- El **radio Bluetooth del ESP32 es más del 85 % del consumo**. El sensor es despreciable (menos de 2 %).
+- El buzzer y el LED rojo solo consumen en alarma, que es un estado excepcional.
+- Cualquier cargador de celular de 5 V y 1 A alcanza con holgura (el peor caso usa menos del 20 %).
+- **Medidas ya aplicadas:** el sensor se lee cada 2,5 s (no en un ciclo continuo); no se usa WiFi; el buzzer suena solo en CRITICO.
+- **Mejora posible (no aplicada):** bajar la CPU a 80 MHz con `setCpuFrequencyMhz(80)`; el modo de sueño no sirve aquí porque cortaría la conexión Bluetooth.
+
+**Celular**
+- Bluetooth clásico consume menos que mantener WiFi y una conexión a internet o a un broker MQTT.
+- La app no escanea dispositivos (usa el ya emparejado), no usa GPS ni internet.
+- La conexión solo está activa con la sesión iniciada; al cerrar sesión se corta.
+- El consumo real se puede revisar en Ajustes > Batería del celular.
+
+Fuentes: [Hoja técnica ESP32](https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf),
+[Hoja técnica DHT11](https://www.components101.com/sensors/dht11-temperature-sensor),
+[Buzzer TMB12A05](https://lcsc.com/product-detail/Buzzers_YUEXIN-TMB12A05_C781860.html).
 
 ## 10. Cómo ejecutar
 
