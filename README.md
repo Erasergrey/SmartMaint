@@ -196,15 +196,16 @@ gradlew testDebugUnitTest
 | Prueba | Resultado esperado | Resultado | Corrección |
 |---|---|---|---|
 | Pruebas unitarias del protocolo (`ProtocoloTest`): firma, lectura válida, línea dañada, lectura `nan` | 4 pruebas OK | OK | - |
-| Login con clave de menos de 6 caracteres | Rechazo con mensaje | _[completar]_ | |
-| Login con clave incorrecta | "Usuario o clave incorrectos" | _[completar]_ | |
-| Crear un segundo usuario | No permitido | _[completar]_ | |
+| Login con clave de menos de 6 caracteres | Rechazo con mensaje | OK ([captura](docs/pruebas/02_clave_corta.jpg)) | - |
+| Login con clave incorrecta | "Usuario o clave incorrectos" | OK ([captura](docs/pruebas/01_clave_incorrecta.jpg)) | - |
+| Crear un segundo usuario | No permitido: con un usuario creado solo aparece "Inicia sesion" | OK | - |
 | Lecturas ESP32 a app (`L;...*HH`) | Llegan cada 2,5 s con checksum válido | OK | - |
 | Comando escrito a mano desde una terminal Bluetooth | `OK` | `ERR;CHECKSUM` | El teclado alteraba el texto; los comandos se envían desde la app, nunca escritos a mano |
 | Comando con espacio al final | `OK` | `ERR;FORMATO` | El ESP32 ahora aplica `trim()` a cada línea (`leerBluetooth()`) |
 | Comando `BUZZER;ON` y `BUZZER;AUTO` | Buzzer suena / vuelve a automático, respuesta `OK` | OK | - |
-| Comando con PIN incorrecto | `ERR;PIN`, no se ejecuta | _[completar]_ | |
-| Umbral fuera de rango (ej. 50) | La app lo rechaza antes de enviar | _[completar]_ | |
-| Apagar el ESP32 con la app abierta | "Reintentando" y reconexión sola | _[completar]_ | |
-| Comando enviado sin conexión | Se guarda y se envía al reconectar | _[completar]_ | |
+| Comando con PIN incorrecto (`C;9999;BUZZER;ON*79` desde terminal Bluetooth) | `ERR;PIN*29`, el buzzer no suena | OK | - |
+| Umbral fuera de rango (50) | La app lo rechaza antes de enviar: "Umbral entre 15 y 45 C" | OK ([captura](docs/pruebas/06_umbral_fuera_de_rango.jpg)) | - |
+| Desconectar el ESP32 con la app abierta | "Reintentando" y reconexión sola al volver la energía | OK ([antes](docs/pruebas/04_reconexion_reintentando.jpg), [después](docs/pruebas/05_reconexion_conectado.jpg)) | - |
+| Comando enviado sin conexión | "Sin conexion: comando guardado"; se envía solo al reconectar | OK ([captura](docs/pruebas/03_comando_sin_conexion.jpg)) | - |
+| Contingencia: buzzer en ON y la app cierra sesión | El ESP32 vuelve a `AUTO`, el buzzer se apaga y sigue el monitoreo local | OK | - |
 | App instalada en dos celulares (Samsung Galaxy A16 y Huawei P20 Pro) | Funciona igual en ambos | OK | - |
