@@ -28,14 +28,19 @@ lecturas, las guarda, permite consultarlas y controla el dispositivo a distancia
 
 | Nivel | Desde | LED verde | LED rojo | Buzzer |
 |---|---|---|---|---|
-| NORMAL | menos de 26 C | ON | OFF | OFF |
-| PRECAUCION | 26 C | ON | ON | OFF |
-| ADVERTENCIA | 27 C | OFF | ON | OFF |
-| CRITICO | 28.5 C | OFF | ON | ON |
+| NORMAL | menos de 23.5 C | ON | OFF | OFF |
+| PRECAUCION | 23.5 C | ON | ON | OFF |
+| ADVERTENCIA | 24.5 C | OFF | ON | OFF |
+| CRITICO | 26 C | OFF | ON | ON |
 | ERROR_SENSOR | lectura inválida | OFF | ON | OFF |
 
+**Por qué este rango:** el caso de uso es una sala de servidores o data center, que opera
+normalmente entre 20 y 26 C (dentro del rango recomendado por ASHRAE, 18 a 27 C). Sobre 26 C
+es crítico; PRECAUCION y ADVERTENCIA avisan antes, para alcanzar a revisar la climatización.
+
 Histéresis de 1 C al bajar de nivel. El comando `UMBRAL` mueve los tres umbrales juntos
-(PRECAUCION = valor, ADVERTENCIA = valor + 1, CRITICO = valor + 2.5).
+(PRECAUCION = valor, ADVERTENCIA = valor + 1, CRITICO = valor + 2.5). El valor por defecto es 23.5;
+si el ESP32 se reinicia, vuelve a 23.5.
 
 **Mockup de la UI** (pantallas, navegación e interacción con el ESP32; versión HTML en [`docs/mockup.html`](docs/mockup.html)):
 
@@ -111,8 +116,8 @@ Lectura número 12: 24.1 C, 53.5 % de humedad, estado NORMAL, buzzer en modo aut
 
 **Ejemplo de comando y respuesta**
 ```
-app   -> ESP32:  C;1234;UMBRAL;26.0*63
-ESP32 -> app:    OK;UMBRAL;26.0*1B
+app   -> ESP32:  C;1234;UMBRAL;23.5*63
+ESP32 -> app:    OK;UMBRAL;23.5*1B
 ```
 
 Si el sensor falla: `L;<seq>;nan;nan;ERROR_SENSOR;AUTO*HH`.

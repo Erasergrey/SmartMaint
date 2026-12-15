@@ -251,7 +251,7 @@ class MainActivity : ComponentActivity() {
                 pedir.launch(permiso)
             }
         }
-        var umbral by remember { mutableStateOf("26.0") }
+        var umbral by remember { mutableStateOf("23.5") }
         val l = ultima
         val colorNivel by animateColorAsState(colorEstado(l?.estado), label = "nivel")
 

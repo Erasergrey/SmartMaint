@@ -35,12 +35,13 @@ struct Nivel {
   bool buzzer;
 };
 
-// Umbrales iniciales: ambiente (~24 C) + 2 / + 3 / + 4.5. El comando UMBRAL los mueve juntos.
+// Umbrales iniciales para sala de servidores / data center (operacion normal 20 a 26 C):
+// critico desde 26 C, con dos avisos previos. El comando UMBRAL los mueve juntos (+1 y +2.5).
 Nivel NIVELES[] = {
   { "NORMAL",      -100.0f, true,  false, false },
-  { "PRECAUCION",    26.0f, true,  true,  false },
-  { "ADVERTENCIA",   27.0f, false, true,  false },
-  { "CRITICO",       28.5f, false, true,  true  },
+  { "PRECAUCION",    23.5f, true,  true,  false },
+  { "ADVERTENCIA",   24.5f, false, true,  false },
+  { "CRITICO",       26.0f, false, true,  true  },
 };
 const int CANTIDAD_NIVELES = sizeof(NIVELES) / sizeof(NIVELES[0]);
 const Nivel NIVEL_ERROR = { "ERROR_SENSOR", 0.0f, false, true, false };

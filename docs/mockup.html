@@ -94,8 +94,8 @@
         <div class="card" style="background:#FFC1451F;text-align:center;padding:10px">
           <svg width="150" height="122" viewBox="0 0 150 130">
             <path d="M28,112 A60,60 0 1,1 122,112" fill="none" stroke="#232C36" stroke-width="12" stroke-linecap="round"/>
-            <path d="M28,112 A60,60 0 0,1 75,15" fill="none" stroke="#FFC145" stroke-width="12" stroke-linecap="round"/>
-            <text x="75" y="82" text-anchor="middle" font-size="36" font-weight="300" fill="#FFC145">26.4</text>
+            <path d="M28,112 A60,60 0 0,1 26.5,39.4" fill="none" stroke="#FFC145" stroke-width="12" stroke-linecap="round"/>
+            <text x="75" y="82" text-anchor="middle" font-size="36" font-weight="300" fill="#FFC145">24.1</text>
             <text x="75" y="102" text-anchor="middle" font-size="11" fill="#8B98A5">°C</text>
           </svg>
           <div><span class="pild" style="background:#FFC14526;color:var(--prec)"><i style="background:var(--prec)"></i>PRECAUCION</span></div>
@@ -105,7 +105,7 @@
           <div class="card grow" style="margin:0;padding:9px 12px"><div class="suave" style="font-size:11px">Buzzer</div><b style="font-size:17px">AUTO</b></div>
         </div>
         <div class="card" style="padding:10px 12px">
-          <div class="row"><b class="grow">Ultimas lecturas</b><span class="suave" style="font-size:10.5px">min 24.1 max 26.4</span></div>
+          <div class="row"><b class="grow">Ultimas lecturas</b><span class="suave" style="font-size:10.5px">min 22.3 max 24.1</span></div>
           <svg width="100%" height="34" viewBox="0 0 240 34" preserveAspectRatio="none" style="margin-top:4px">
             <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC145" stop-opacity=".35"/><stop offset="1" stop-color="#FFC145" stop-opacity="0"/></linearGradient></defs>
             <path d="M0,28 L30,27 L60,25 L90,26 L120,20 L150,16 L180,14 L210,9 L240,5 L240,34 L0,34 Z" fill="url(#gr)"/>
@@ -114,7 +114,7 @@
         </div>
         <div class="card" style="padding:10px 12px">
           <b>Umbral de precaucion</b>
-          <div class="row" style="margin-top:6px"><div class="campo grow" style="margin:0;padding:8px">26.0 °C</div><div class="btn" style="margin:0;padding:8px 12px">Enviar</div></div>
+          <div class="row" style="margin-top:6px"><div class="campo grow" style="margin:0;padding:8px">23.5 °C</div><div class="btn" style="margin:0;padding:8px 12px">Enviar</div></div>
         </div>
         <div class="card" style="padding:10px 12px">
           <b>Control del buzzer</b>
@@ -143,7 +143,7 @@
 
 <div class="leyenda">
   <div><span class="n">1</span><span>Usuario y clave. La clave se guarda como hash PBKDF2 con salt en SQLite; el primer uso crea el usuario administrador.</span></div>
-  <div><span class="n">6</span><span>Cambia el umbral de alerta (15 a 45 °C). La app lo valida y envía <code>C;PIN;UMBRAL;26.0*HH</code>.</span></div>
+  <div><span class="n">6</span><span>Cambia el umbral de alerta (15 a 45 °C). La app lo valida y envía <code>C;PIN;UMBRAL;23.5*HH</code>.</span></div>
   <div><span class="n">2</span><span>Mensajes de error de login. Sin login no se abre el panel ni la conexión Bluetooth.</span></div>
   <div><span class="n">7</span><span>Control manual del actuador: <code>C;PIN;BUZZER;ON|OFF|AUTO*HH</code>. El modo activo queda resaltado; el ESP32 confirma con <code>OK</code> o <code>ERR</code>.</span></div>
   <div><span class="n">3</span><span>Estado de la conexión Bluetooth. Si se corta, muestra "Reintentando" y se reconecta sola cada 3 s.</span></div>
@@ -172,7 +172,7 @@
 <script>
   // Filas de ejemplo del historial
   const c = { NORMAL: "#3DDC84", PRECAUCION: "#FFC145", ADVERTENCIA: "#FF8C42", CRITICO: "#FF4D4D" };
-  const filas = [["PRECAUCION","14/12 23:41:10","26.4","53.0"],["PRECAUCION","14/12 23:41:07","26.1","53.2"],["NORMAL","14/12 23:41:05","25.6","53.5"],["NORMAL","14/12 23:41:02","25.0","53.9"],["CRITICO","14/12 23:30:44","28.7","48.1"],["ADVERTENCIA","14/12 23:30:41","27.3","48.6"],["NORMAL","14/12 23:12:20","24.2","47.7"],["NORMAL","14/12 23:12:17","24.1","47.9"]];
+  const filas = [["PRECAUCION","14/12 23:41:10","24.1","53.0"],["PRECAUCION","14/12 23:41:07","23.8","53.2"],["NORMAL","14/12 23:41:05","23.2","53.5"],["NORMAL","14/12 23:41:02","22.9","53.9"],["CRITICO","14/12 23:30:44","26.3","48.1"],["ADVERTENCIA","14/12 23:30:41","25.1","48.6"],["NORMAL","14/12 23:12:20","22.4","47.7"],["NORMAL","14/12 23:12:17","22.3","47.9"]];
   document.getElementById("lista").innerHTML = filas.map(([e,h,t,hu]) =>
     `<div class="card row" style="padding:11px 12px;margin-top:8px">
        <i style="width:9px;height:9px;border-radius:50%;background:${c[e]}"></i>
