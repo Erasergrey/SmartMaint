@@ -36,6 +36,9 @@ lecturas, las guarda, permite consultarlas y controla el dispositivo a distancia
 **Por qué este rango:** el caso de uso es una sala de servidores o data center, que opera
 normalmente entre 20 y 26 C (dentro del rango recomendado por ASHRAE, 18 a 27 C). Sobre 26 C
 es crítico; PRECAUCION y ADVERTENCIA avisan antes, para alcanzar a revisar la climatización.
+Fuente del rango recomendado: ASHRAE TC 9.9, *Thermal Guidelines for Data Processing Environments*
+(5.ª ed., 2021), resumido en [TechTarget](https://searchdatacenter.techtarget.com/tip/Use-ASHRAE-guidelines-to-get-server-temperature-right)
+y en la [presentación de ASHRAE en LBNL](https://datacenters.lbl.gov/sites/default/files/ASHRAE%20Thermal%20Guidelines_%20SVLG%202015.pdf).
 
 Histéresis de 1 C al bajar de nivel. El comando `UMBRAL` mueve los tres umbrales juntos
 (PRECAUCION = valor, ADVERTENCIA = valor + 1, CRITICO = valor + 2.5). El valor por defecto es 23.5;
